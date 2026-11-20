@@ -105,6 +105,9 @@
                     v-if="product.total"
                   >
                     {{ product.total }} {{ product.name }}
+                    <span v-if="product.is_promo" class="tag is-primary is-light is-rounded" style="font-size: 10px; margin-left: 4px; padding: 0 6px; height: 18px;">
+                      Promoción
+                    </span>
                   </div>
                 </td>
                 <td>

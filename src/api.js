@@ -35,6 +35,7 @@ class API {
     stock,
     transactions,
     dashboard,
+    storePromotions,
   }) {
     this.auth = auth;
     this.users = users;
@@ -54,6 +55,7 @@ class API {
     this.stock = stock;
     this.transactions = transactions;
     this.dashboard = dashboard;
+    this.storePromotions = storePromotions;
   }
 }
 
@@ -293,6 +295,15 @@ class Transactions {
   }
 }
 
+class StorePromotions {
+  GET() {
+    return axios.get(`/admin/store-promotions`);
+  }
+  POST(payload) {
+    return axios.post(`/admin/store-promotions`, payload);
+  }
+}
+
 class Dashboard {
   GET() {
     return axios.get(`/admin/dashboard`);
@@ -318,4 +329,5 @@ export default new API({
   stock: new Stock(),
   transactions: new Transactions(),
   dashboard: new Dashboard(),
+  storePromotions: new StorePromotions(),
 });

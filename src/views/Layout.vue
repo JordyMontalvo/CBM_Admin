@@ -60,6 +60,10 @@
               <i class="fas fa-box"></i>
               <span>Productos</span>
             </a>
+            <a class="navbar-item-modern" href="/promotions">
+              <i class="fas fa-tags"></i>
+              <span>Promociones</span>
+            </a>
             <a class="navbar-item-modern" href="/kadex">
               <i class="fas fa-warehouse"></i>
               <span>Inventario</span>

@@ -20,6 +20,7 @@ import Operations   from './views/Operations.vue'
 import Pay          from './views/Pay.vue'
 import Wallet       from './views/Wallet.vue'
 import Products     from './views/Products.vue'
+import StorePromotions from './views/StorePromotions.vue'
 import Kadex        from './views/Kadex.vue'
 import Closed       from './views/Closed.vue'
 import Transactions from './views/Transactions.vue'
@@ -79,12 +80,11 @@ const routes = [
     component: Activations,
     meta: { requiresAuth: true }
   },
-  // {
-  //   path: '/promotions/:filter',
-  //   path: '/promotions',
-  //   component: Promos,
-  //   meta: { requiresAuth: true }
-  // },
+  {
+    path: '/promotions',
+    component: StorePromotions,
+    meta: { requiresAuth: true }
+  },
   {
     path: '/banner',
     component: Banner,
