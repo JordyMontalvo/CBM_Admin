@@ -13,6 +13,7 @@ export default {
 
     localStorage.removeItem("session");
     localStorage.removeItem("sessionToken");
+    localStorage.removeItem("cbm_admin_last_activity");
 
     if (account?.type == "admin") this.$router.push("/login");
     if (account?.type == "office") this.$router.push("/sucursal");

@@ -21,8 +21,12 @@ import Toast from './components/Toast.vue'
 import ConfirmModal from './components/ConfirmModal.vue'
 import { ConfirmEventBus } from './utils/confirm'
 import { hasActiveSession, enforceAdminSession } from './utils/session'
+import { isIdleExpired, writeLastActivity, readLastActivity } from './utils/idle'
 
 const SESSION_CHECK_INTERVAL = 30000
+const ACTIVITY_EVENTS = ['mousedown', 'mousemove', 'keydown', 'scroll', 'wheel', 'touchstart']
+const ACTIVITY_WRITE_EVERY_MS = 5000 // registrar actividad como máximo cada 5 s
+const AUTH_FREE_PATHS = ['/login', '/sucursal', '/logout']
 
 export default {
   components: {
@@ -40,7 +44,9 @@ export default {
       cancelText: 'Cancelar',
       onConfirmCallback: null,
       onCancelCallback: null,
-      sessionTimer: null
+      sessionTimer: null,
+      lastActivityWrite: 0,
+      expiring: false
     }
   },
   mounted() {
@@ -60,11 +66,31 @@ export default {
     this.checkSession()
     this.sessionTimer = setInterval(this.checkSession, SESSION_CHECK_INTERVAL)
     document.addEventListener('visibilitychange', this.onVisibilityChange)
+
+    // Cierre por inactividad (15 min): ver utils/idle.js
+    ACTIVITY_EVENTS.forEach(ev => window.addEventListener(ev, this.onActivity, { passive: true }))
+    window.addEventListener('focus', this.onReturn)
+    window.addEventListener('pageshow', this.onReturn)
+    window.addEventListener('storage', this.onStorage)
+    if (hasActiveSession() && readLastActivity() == null) writeLastActivity()
+    this.onReturn()
+  },
+  watch: {
+    // Tras iniciar sesión (sin recargar) el contador arranca al entrar al panel
+    $route(to) {
+      if (!AUTH_FREE_PATHS.includes(to.path) && hasActiveSession() && readLastActivity() == null) {
+        writeLastActivity()
+      }
+    }
   },
   beforeDestroy() {
     ConfirmEventBus.$off('show')
     clearInterval(this.sessionTimer)
     document.removeEventListener('visibilitychange', this.onVisibilityChange)
+    ACTIVITY_EVENTS.forEach(ev => window.removeEventListener(ev, this.onActivity))
+    window.removeEventListener('focus', this.onReturn)
+    window.removeEventListener('pageshow', this.onReturn)
+    window.removeEventListener('storage', this.onStorage)
   },
   methods: {
     handleConfirm() {
@@ -79,13 +105,50 @@ export default {
       }
       this.confirmShow = false
     },
+    currentPath() {
+      return this.$router.history.current.path
+    },
     checkSession() {
-      const path = this.$router.history.current.path
-      if (path === '/login' || path === '/sucursal' || path === '/logout') return
+      if (AUTH_FREE_PATHS.includes(this.currentPath())) return
+      // Sesión recién iniciada sin registro: el contador arranca ahora
+      if (hasActiveSession() && readLastActivity() == null) writeLastActivity()
+      // Primero la inactividad: la revisión periódica también cierra la sesión
+      if (isIdleExpired()) return this.expireIdle()
       enforceAdminSession()
     },
     onVisibilityChange() {
-      if (!document.hidden) this.checkSession()
+      if (!document.hidden) this.onReturn()
+    },
+    onActivity() {
+      if (this.expiring || !hasActiveSession()) return
+      // Primero se mira cuánto tiempo pasó: el primer clic al volver no reinicia el contador
+      if (isIdleExpired()) return this.expireIdle()
+      const now = Date.now()
+      if (now - this.lastActivityWrite > ACTIVITY_WRITE_EVERY_MS) {
+        this.lastActivityWrite = now
+        writeLastActivity(now)
+      }
+    },
+    onReturn() {
+      if (this.expiring || !hasActiveSession()) return
+      if (isIdleExpired()) return this.expireIdle()
+      this.checkSession()
+    },
+    onStorage(e) {
+      // Se cerró la sesión en otra pestaña: esta también sale
+      if (['session', 'sessionToken', null].includes(e.key) && !hasActiveSession()
+          && !AUTH_FREE_PATHS.includes(this.currentPath())) {
+        this.$router.push('/login').catch(() => {})
+      }
+    },
+    expireIdle() {
+      if (this.expiring) return
+      this.expiring = true
+      const onAuthFreePage = AUTH_FREE_PATHS.includes(this.currentPath())
+      if (!onAuthFreePage) alert('Tu sesión se cerró por inactividad. Por favor, vuelve a iniciar sesión.')
+      // /logout borra el token en el servidor, limpia el navegador y lleva al
+      // login o a /sucursal según el tipo de cuenta.
+      this.$router.push('/logout').catch(() => {}).finally(() => { this.expiring = false })
     }
   },
   created() {

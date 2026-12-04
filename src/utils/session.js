@@ -19,6 +19,7 @@ export function hasActiveSession() {
 export function clearAdminSession() {
   localStorage.removeItem("session");
   localStorage.removeItem("sessionToken");
+  localStorage.removeItem("cbm_admin_last_activity");
 }
 
 // Solo el admin tiene token en el backend; las sucursales siguen siendo locales.
