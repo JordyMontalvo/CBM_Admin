@@ -5,6 +5,24 @@
 
     <section v-if="!loading">
 
+      <div class="container" style="max-width: 640px; margin-left: auto; margin-right: auto">
+        <strong>Banner de descuentos</strong>
+        <p class="help">Lo ve en la tienda el socio que califica, cuando hay productos con descuento.</p>
+        <br>
+
+        <div class="field">
+          <label class="label">Título</label>
+          <input class="input" maxlength="100" v-model="desc_title">
+        </div>
+
+        <div class="field">
+          <label class="label">Texto descriptivo</label>
+          <textarea class="textarea" rows="3" maxlength="500" v-model="desc_text"></textarea>
+        </div>
+
+        <button class="button is-primary" :disabled="sending_text" @click="save_text">Guardar</button>
+      </div> <br><br>
+
       <div class="container">
         <strong>Banner 1 (1920 x 508) px</strong> <br><br>
 
@@ -112,8 +130,10 @@ export default {
       sending: false,
       sending2: false,
       sending3: false,
+      sending_text: false,
 
-      title: null,
+      desc_title: '',
+      desc_text: '',
     }
   },
   created() {
@@ -134,6 +154,8 @@ export default {
 
       // success
       this.banner  = data.banner
+      this.desc_title = (data.banner && data.banner.desc_title) || ''
+      this.desc_text  = (data.banner && data.banner.desc_text)  || ''
     },
 
 
@@ -176,6 +198,24 @@ export default {
       reader.readAsDataURL(this.file3)
     },
 
+
+    async save_text() {
+      this.sending_text = true
+
+      try {
+        const { data } = await api.promos.POST_TEXT({
+          id: this.banner.id,
+          desc_title: this.desc_title,
+          desc_text: this.desc_text,
+        })
+        if (data.error) this.$toast.error('Error', data.msg || 'No se pudo guardar el banner')
+        else this.$toast.success('Éxito', 'Banner de descuentos guardado')
+      } catch (e) {
+        this.$toast.error('Error', 'No se pudo guardar el banner')
+      }
+
+      this.sending_text = false
+    },
 
     async save() {
       this.sending = true

@@ -222,6 +222,9 @@ class Promos {
   POST({ id, img, pos }) {
     return axios.post(`/admin/promos`, { id, img, pos });
   }
+  POST_TEXT({ id, desc_title, desc_text }) {
+    return axios.post(`/admin/promos`, { id, desc_title, desc_text });
+  }
 }
 class Promo {
   POST({ type, action, data }) {

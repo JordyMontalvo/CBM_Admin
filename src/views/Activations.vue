@@ -126,6 +126,7 @@
                 </td>
                 <td style="min-width: 200px">
                   <span v-if="activation.pay_method == 'cash'">Efectivo</span>
+                  <span v-if="activation.pay_method == 'card'">Tarjeta</span>
                   <div v-if="activation.pay_method == 'bank'">
                     <span>Banco</span> <br />
                     <small>Nombre: {{ activation.bank }}</small> <br />
@@ -750,8 +751,10 @@ export default {
         }
 
         let efectivo = 0,
-          banco = 0;
+          banco = 0,
+          tarjeta = 0;
 
+        if (a.pay_method == "card") tarjeta = pay;
         if (!a.pay_method) efectivo = pay;
         if (a.pay_method == "cash") efectivo = pay;
         if (a.pay_method == "bank") banco = pay;
@@ -774,6 +777,7 @@ export default {
 
               EFECTIVO: efectivo,
               BANCO: banco,
+              TARJETA: tarjeta,
               "NOMBRE BANCO": a.bank,
               "FECHA VOUCHER ": a.voucher_date
                 ? new Date(a.voucher_date).toLocaleDateString()
