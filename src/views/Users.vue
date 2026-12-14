@@ -307,7 +307,7 @@
 
 <script>
 import Layout from "@/views/Layout";
-import api from "@/api";
+import api, { authHeaders } from "@/api";
 import { debounce } from "lodash";
 
 export default {
@@ -654,6 +654,7 @@ export default {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...authHeaders(),
           }
         });
 

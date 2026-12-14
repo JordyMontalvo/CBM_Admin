@@ -88,6 +88,7 @@
 
 <script>
 import Layout from './Layout.vue';
+import { authHeaders } from '@/api';
 
 export default {
   name: 'Backups',
@@ -138,6 +139,7 @@ export default {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...authHeaders(),
           },
           body: JSON.stringify({
             action: 'list'
@@ -180,6 +182,7 @@ export default {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...authHeaders(),
           },
           body: JSON.stringify({
             action: 'generate'
@@ -224,6 +227,7 @@ export default {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...authHeaders(),
           },
           body: JSON.stringify({
             action: 'clean'
@@ -255,6 +259,7 @@ export default {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            ...authHeaders(),
           }
         });
 

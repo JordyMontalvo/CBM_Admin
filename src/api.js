@@ -59,7 +59,7 @@ class API {
   }
 }
 
-function authHeaders() {
+export function authHeaders() {
   const sessionToken = localStorage.getItem("sessionToken");
   if (!sessionToken) return {};
   return { Authorization: `Bearer ${sessionToken}` };
