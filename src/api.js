@@ -59,7 +59,24 @@ class API {
   }
 }
 
-export function authHeaders() {
+export // "YYYY-MM-DD" del calendario -> instante en que empieza o termina ese día en
+// la hora de este equipo, la misma con la que la tabla muestra las fechas.
+function dayBoundary(day, isEnd) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day || "");
+  if (!m) return day;
+  const d = isEnd
+    ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 59, 999)
+    : new Date(+m[1], +m[2] - 1, +m[3], 0, 0, 0, 0);
+  return d.toISOString();
+}
+
+function dateRangeParams(startDate, endDate) {
+  const start = startDate ? `&startDate=${encodeURIComponent(dayBoundary(startDate, false))}` : "";
+  const end = endDate ? `&endDate=${encodeURIComponent(dayBoundary(endDate, true))}` : "";
+  return start + end;
+}
+
+function authHeaders() {
   const sessionToken = localStorage.getItem("sessionToken");
   if (!sessionToken) return {};
   return { Authorization: `Bearer ${sessionToken}` };
@@ -107,11 +124,9 @@ class Users {
 
 class Affiliations {
   GET({ filter, account, page = 1, limit = 100, search, startDate, endDate }) {
-    const searchParam = search ? `&search=${search}` : "";
-    const startDateParam = startDate ? `&startDate=${startDate}` : "";
-    const endDateParam = endDate ? `&endDate=${endDate}` : "";
+    const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
     return axios.get(
-      `/admin/affiliations?filter=${filter}&account=${account}&page=${page}&limit=${limit}${searchParam}${startDateParam}${endDateParam}`
+      `/admin/affiliations?filter=${filter}&account=${account}&page=${page}&limit=${limit}${searchParam}${dateRangeParams(startDate, endDate)}`
     );
   }
   POST({ action, id, points, voucher }) {
@@ -141,11 +156,9 @@ class OfficeCollects {
 
 class Activations {
   GET({ filter, account, page = 1, limit = 100, search, startDate, endDate }) {
-    const searchParam = search ? `&search=${search}` : "";
-    const startDateParam = startDate ? `&startDate=${startDate}` : "";
-    const endDateParam = endDate ? `&endDate=${endDate}` : "";
+    const searchParam = search ? `&search=${encodeURIComponent(search)}` : "";
     return axios.get(
-      `/admin/activations?filter=${filter}&account=${account}&page=${page}&limit=${limit}${searchParam}${startDateParam}${endDateParam}`
+      `/admin/activations?filter=${filter}&account=${account}&page=${page}&limit=${limit}${searchParam}${dateRangeParams(startDate, endDate)}`
     );
   }
   POST({ action, id, points, voucher }) {
