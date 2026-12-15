@@ -52,6 +52,20 @@
       </div>
 
       <div class="container">
+        <!-- Totales de todo lo filtrado (búsqueda y fechas), no solo de esta página -->
+        <div class="act-totals">
+          <div class="act-total">
+            <small>Precio total</small>
+            <b>$ {{ fmt2(totals.price) }}</b>
+            <span>{{ totalItems }} activaciones · aprobadas: $ {{ fmt2(totals.approvedPrice) }}</span>
+          </div>
+          <div class="act-total">
+            <small>Puntos</small>
+            <b>{{ fmt2(totals.points) }}</b>
+            <span>aprobadas: {{ fmt2(totals.approvedPoints) }}</span>
+          </div>
+        </div>
+
         <div class="table-container">
           <table class="table">
             <thead>
@@ -332,6 +346,7 @@ export default {
       search: null,
       startDate: null,
       endDate: null,
+      totals: { price: 0, points: 0, approvedPrice: 0, approvedPoints: 0 },
       INVOICE_ROOT,
       currentPage: 1,
       itemsPerPage: 100,
@@ -373,6 +388,9 @@ export default {
     window.removeEventListener("scroll", this.handleScroll);
   },
   methods: {
+    fmt2(v) {
+      return (Number(v) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
     async GET(filter) {
       console.log(
         "Sending request with page:",
@@ -420,6 +438,7 @@ export default {
         }
 
         this.totalItems = data.total || 0;
+        this.totals = { price: 0, points: 0, approvedPrice: 0, approvedPoints: 0, ...(data.totals || {}) };
         this.totalPages = data.totalPages || 0;
         
         // Validar que la página actual esté dentro del rango
@@ -864,6 +883,39 @@ export default {
 </script>
 
 <style>
+.act-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+.act-total {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: 0 2px 8px #0000000f;
+  border-left: 5px solid #764ba2;
+}
+.act-total small {
+  display: block;
+  color: #666;
+  font-weight: 600;
+}
+.act-total b {
+  display: block;
+  font-size: 26px;
+  color: #4b2a7a;
+  margin: 2px 0;
+}
+.act-total span {
+  color: #888;
+  font-size: 12px;
+}
+@media (max-width: 600px) {
+  .act-totals {
+    grid-template-columns: 1fr;
+  }
+}
 .vouchers {
   display: flex;
   gap: 10px;
