@@ -18,6 +18,42 @@
         </button>
       </div>
 
+      <div class="box" style="margin-bottom: 1.25rem;">
+        <div class="level" style="margin-bottom: 0;">
+          <div class="level-left">
+            <div>
+              <p class="has-text-weight-bold" style="margin-bottom: 0.25rem;">
+                Permitir una de cada promoción por cada US$ 100
+              </p>
+              <p class="is-size-7 has-text-grey">
+                {{
+                  allowOneEachPer100
+                    ? 'Activado: por cada US$ 100, el socio puede comprar hasta una unidad de cada promoción distinta disponible, respetando el máximo individual de cada promoción.'
+                    : 'Desactivado: por cada US$ 100, el socio elige una sola promoción entre todas las disponibles.'
+                }}
+              </p>
+            </div>
+          </div>
+          <div class="level-right">
+            <div class="field">
+              <input
+                id="switch-allow-one-each"
+                type="checkbox"
+                class="switch is-rounded is-success"
+                v-model="allowOneEachPer100"
+                :disabled="savingSettings"
+                @change="toggleMode"
+              />
+              <label for="switch-allow-one-each">
+                <span :class="allowOneEachPer100 ? 'has-text-success has-text-weight-semibold' : 'has-text-grey'">
+                  {{ allowOneEachPer100 ? 'Activado' : 'Desactivado' }}
+                </span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="box">
         <div class="table-container">
           <table class="table is-fullwidth is-striped is-hoverable">
@@ -28,7 +64,7 @@
                 <th>Nombre</th>
                 <th>Precio Venta</th>
                 <th>Valor a Comisionar</th>
-                <th>Unidades / US$100</th>
+                <th>Máximo por socio</th>
                 <th>Estado</th>
                 <th style="width: 180px; text-align: center;">Acciones</th>
               </tr>
@@ -58,7 +94,7 @@
                 </td>
                 <td>
                   <span class="tag is-primary is-light has-text-weight-bold">
-                    {{ promo.units_per_100 || 1 }} unid. / US$100
+                    Máx. {{ promo.units_per_100 || 1 }} por socio
                   </span>
                 </td>
                 <td>
@@ -170,7 +206,7 @@
           <div class="columns">
             <div class="column is-6">
               <div class="field">
-                <label class="label">Unidades por cada US$100 <span class="has-text-danger">*</span></label>
+                <label class="label">Máximo de compras por socio para esta promoción <span class="has-text-danger">*</span></label>
                 <div class="control has-icons-left">
                   <input
                     class="input"
@@ -182,7 +218,7 @@
                   />
                   <span class="icon is-left"><i class="fas fa-box-open"></i></span>
                 </div>
-                <p class="help">1 habilita 1 unidad por tramo de US$100; 2 habilita 2 unidades.</p>
+                <p class="help">Limita cuántas veces puede repetirse esta misma promoción en distintos tramos de US$ 100 (en ambos modos). Poner 2 no permite comprar 2 unidades con los primeros US$ 100.</p>
               </div>
             </div>
 
@@ -206,7 +242,7 @@
 
           <article class="message is-info is-small" style="margin-top: 1rem;">
             <div class="message-body">
-              <strong>Regla de negocio:</strong> El usuario acumula sus compras aprobadas de la quincena + los productos regulares de su carrito. Por cada tramo de US$100, se habilitan las unidades configuradas.
+              <strong>Regla de negocio:</strong> El usuario acumula sus compras aprobadas de la quincena + los productos regulares de su carrito. Cada tramo de US$ 100 habilita como máximo 1 unidad de una misma promoción, hasta alcanzar el máximo configurado por socio (el límite se reinicia en cada cierre quincenal).
             </div>
           </article>
         </section>
@@ -238,6 +274,8 @@ export default {
     return {
       loading: true,
       saving: false,
+      savingSettings: false,
+      allowOneEachPer100: false,
       promotions: [],
       showModal: false,
       isEditing: false,
@@ -271,11 +309,39 @@ export default {
         } else {
           this.promotions = []
         }
+        const settings = (data && data.data && data.data.settings) || (data && data.settings) || {}
+        this.allowOneEachPer100 = Boolean(settings.allow_one_each_per_100)
       } catch (err) {
         console.error('Error al cargar promociones:', err)
         this.$toast.error('Error', 'No se pudieron cargar las promociones')
       } finally {
         this.loading = false
+      }
+    },
+    async toggleMode() {
+      const prev = !this.allowOneEachPer100
+      this.savingSettings = true
+      try {
+        const { data } = await api.storePromotions.POST({
+          action: 'update_settings',
+          allow_one_each_per_100: this.allowOneEachPer100,
+        })
+        if (data && data.error) {
+          this.allowOneEachPer100 = prev
+          this.$toast.error('Error', data.msg || 'No se pudo actualizar la configuración')
+          return
+        }
+        this.$toast.success(
+          'Configuración actualizada',
+          this.allowOneEachPer100
+            ? 'Ahora se permite una de cada promoción por cada US$ 100'
+            : 'Ahora solo se permite una promoción en total por cada US$ 100'
+        )
+      } catch (err) {
+        this.allowOneEachPer100 = prev
+        this.$toast.error('Error', 'No se pudo actualizar la configuración')
+      } finally {
+        this.savingSettings = false
       }
     },
     openCreateModal() {
@@ -322,7 +388,7 @@ export default {
         return
       }
       if (!this.form.units_per_100 || this.form.units_per_100 < 1) {
-        this.$toast.warning('Validación', 'Las unidades por tramo deben ser al menos 1')
+        this.$toast.warning('Validación', 'El máximo de compras por socio debe ser al menos 1')
         return
       }
 

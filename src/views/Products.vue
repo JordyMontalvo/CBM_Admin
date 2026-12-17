@@ -117,6 +117,14 @@
                       style="max-width: 80px"
                       v-model.number="product._price[4]"
                     />
+                    <br />
+                    GOLD:
+                    <input
+                      class="input"
+                      type="number"
+                      style="max-width: 80px"
+                      v-model.number="product._price[5]"
+                    />
                   </div>
                 </td>
                 <td style="min-width: 250px">
@@ -165,6 +173,14 @@
                         type="number"
                         style="max-width: 80px"
                         v-model.number="product._aff_price[4]"
+                      />
+                      <br />
+                      GOLD:
+                      <input
+                        class="input"
+                        type="number"
+                        style="max-width: 80px"
+                        v-model.number="product._aff_price[5]"
                       />
                     </div>
                   </div>
@@ -248,6 +264,14 @@
                         type="number"
                         style="max-width: 80px"
                         v-model.number="product._desc_price[4]"
+                      />
+                      <br />
+                      GOLD:
+                      <input
+                        class="input"
+                        type="number"
+                        style="max-width: 80px"
+                        v-model.number="product._desc_price[5]"
                       />
                     </div>
                   </div>
@@ -410,6 +434,14 @@
                     style="max-width: 80px"
                     v-model.number="new_product.price[4]"
                   />
+                  <br />
+                  GOLD:
+                  <input
+                    class="input"
+                    type="number"
+                    style="max-width: 80px"
+                    v-model.number="new_product.price[5]"
+                  />
                 </td>
                 <td>
                   En Afiliación
@@ -457,6 +489,14 @@
                       type="number"
                       style="max-width: 80px"
                       v-model.number="new_product.aff_price[4]"
+                    />
+                    <br />
+                    GOLD:
+                    <input
+                      class="input"
+                      type="number"
+                      style="max-width: 80px"
+                      v-model.number="new_product.aff_price[5]"
                     />
                   </div>
                 </td>
@@ -531,6 +571,14 @@
                       style="max-width: 80px"
                       v-model.number="new_product.desc_price[4]"
                     />
+                    <br />
+                    GOLD:
+                    <input
+                      class="input"
+                      type="number"
+                      style="max-width: 80px"
+                      v-model.number="new_product.desc_price[5]"
+                    />
                   </div>
                 </td>
                 <td>
@@ -568,7 +616,7 @@ export default {
         public_price: "",
         desc_percent: "",
         desc_price_check: false,
-        desc_price: [0, 0, 0, 0, 0],
+        desc_price: [0, 0, 0, 0, 0, 0],
       },
     };
   },
@@ -607,12 +655,12 @@ export default {
         _description: "",
         _public_price: "",
         _desc_percent: "",
-        _price: [0, 0, 0, 0, 0],
+        _price: [0, 0, 0, 0, 0, 0],
 
-        _aff_price: [0, 0, 0, 0, 0],
+        _aff_price: [0, 0, 0, 0, 0, 0],
         aff_price_check: p.aff_price ? true : false,
 
-        _desc_price: [0, 0, 0, 0, 0],
+        _desc_price: [0, 0, 0, 0, 0, 0],
         desc_price_check: p.desc_price ? true : false,
 
         _val: 0,
@@ -639,6 +687,7 @@ export default {
       product._price[2] = product.price[2];
       product._price[3] = product.price[3];
       product._price[4] = product.price[4];
+      product._price[5] = product.price && product.price[5] !== undefined ? product.price[5] : 0;
 
       if (product.aff_price_check) {
         product._aff_price[0] = product.aff_price[0];
@@ -646,13 +695,14 @@ export default {
         product._aff_price[2] = product.aff_price[2];
         product._aff_price[3] = product.aff_price[3];
         product._aff_price[4] = product.aff_price[4];
+        product._aff_price[5] = product.aff_price && product.aff_price[5] !== undefined ? product.aff_price[5] : 0;
       }
 
       // Copia: editar no debe alterar lo guardado ni recalcularlo
       product.desc_price_check = product.desc_price ? true : false;
       product._desc_price = product.desc_price
-        ? [...product.desc_price]
-        : [0, 0, 0, 0, 0];
+        ? [0, 1, 2, 3, 4, 5].map((idx) => (product.desc_price[idx] !== undefined ? product.desc_price[idx] : 0))
+        : [0, 0, 0, 0, 0, 0];
 
       if (product.val_check) {
         product._val = product.val;
@@ -689,7 +739,7 @@ export default {
       const pct = Number(percent);
       if (!(price >= 0) || !(pct >= 0 && pct <= 100)) return null;
       const value = Math.round((price * (100 - pct)) + Number.EPSILON) / 100;
-      return [value, value, value, value, value];
+      return [value, value, value, value, value, value];
     },
     calcEdit(product) {
       if (!product.desc_price_check) return;
